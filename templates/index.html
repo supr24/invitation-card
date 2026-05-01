@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invitation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- 🎆 Fireworks -->
+<canvas id="fireworks"></canvas>
+
+<!-- 💌 Envelope -->
+<div class="envelope" onclick="openEnvelope()">
+    <div class="flap"></div>
+    <div class="letter">
+        <p>Open Me 💌</p>
+    </div>
+</div>
+
+<!-- 🎴 Card -->
+<div class="card" id="card">
+    <div class="card-inner">
+
+        <!-- FRONT -->
+        <div class="card-front">
+            <h1>You’re Invited 🎉</h1>
+            <h2>Farewell Party</h2>
+            <p>📅 2 May 2026, Saturday</p>
+            <p>⏰ 12:00 PM</p>
+            <p>📍 Earth Coffee House</p>
+            <button onclick="flipCard()">Turn ➡️</button>
+        </div>
+
+        <!-- BACK -->
+        <div class="card-back">
+            <h2>Will you come? 💌</h2>
+            <button onclick="celebrate()">Coming 🎉</button>
+            <button>No 😢</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+window.onload = function(){
+
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let rockets = [];
+    let particles = [];
+
+    window.openEnvelope = function(){
+        const env = document.querySelector(".envelope");
+
+        env.classList.add("open");
+
+        setTimeout(()=>{
+            env.style.display = "none";
+            document.getElementById("card").classList.add("show");
+        }, 800);
+    }
+
+    window.flipCard = function(){
+        document.querySelector(".card-inner").classList.add("flip");
+    }
+
+    function createRocket(){
+        rockets.push({
+            x: Math.random()*canvas.width,
+            y: canvas.height,
+            dy: -6,
+            exploded: false
+        });
+    }
+
+    function explode(x,y){
+        for(let i=0;i<80;i++){
+            particles.push({
+                x:x,
+                y:y,
+                dx:(Math.random()-0.5)*6,
+                dy:(Math.random()-0.5)*6,
+                life:100,
+                color:`hsl(${Math.random()*360},100%,50%)`
+            });
+        }
+    }
+
+    window.celebrate = function(){
+        showMessage();
+
+        for(let i=0;i<6;i++){
+            setTimeout(createRocket, i*250);
+        }
+    }
+
+   function showMessage(){
+    let msg = document.createElement("h1");
+    msg.innerText = "Wooohooo 🎉";
+
+    msg.style.position = "fixed";   // stays above everything
+    msg.style.top = "20%";          // move above envelope
+    msg.style.left = "50%";
+    msg.style.transform = "translateX(-50%)";
+
+    msg.style.color = "yellow";
+    msg.style.fontSize = "36px";
+    msg.style.textShadow = "0 0 20px yellow";
+
+    msg.style.zIndex = "9999";      // 🔥 IMPORTANT → ensures it's on top
+
+    document.body.appendChild(msg);
+
+    setTimeout(()=>msg.remove(),3000);
+}
+
+    function animate(){
+        ctx.fillStyle = "rgba(0,0,0,0.2)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        rockets.forEach((r,i)=>{
+            r.y += r.dy;
+            ctx.fillStyle="white";
+            ctx.fillRect(r.x,r.y,3,10);
+
+            if(r.y < canvas.height/2 && !r.exploded){
+                explode(r.x,r.y);
+                r.exploded = true;
+                rockets.splice(i,1);
+            }
+        });
+
+        particles.forEach((p,i)=>{
+            p.x += p.dx;
+            p.y += p.dy;
+            p.life--;
+
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x,p.y,3,3);
+
+            if(p.life<=0) particles.splice(i,1);
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+}
+</script>
+
+</body>
+</html>
